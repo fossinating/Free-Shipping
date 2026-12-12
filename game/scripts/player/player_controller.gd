@@ -91,6 +91,7 @@ func _physics_process(delta: float) -> void:
 	robot.move_input = move
 	robot.extension_input = resize
 	robot.arms_input = arms
+	robot.climb_allowed = not _controlled() or program.allows_climb()
 	robot.facing_yaw = camera.yaw
 	_update_hands(delta)
 	if inventory and not _controlled():
@@ -178,6 +179,8 @@ func get_prompt() -> String:
 	if open_dock:
 		return ""
 	if robot.is_hooked:
+		if robot.find_grab_target():
+			return "Click / F to grab"
 		if robot.is_clinging:
 			return "Hold E to climb the metal"
 		if robot.extension > 0.01:
@@ -205,11 +208,11 @@ func get_prompt() -> String:
 	var arms_allowed := not _controlled() or program.allows_arms()
 	if not robot.arms_input and robot.find_grab_target(robot.max_arm_reach):
 		return "Hold Shift / Right Mouse to reach further" if arms_allowed else "Step closer to reach it"
-	if arms_allowed and robot.is_ledge_in_reach():
+	if arms_allowed and robot.climb_allowed and robot.is_ledge_in_reach():
 		return "Hold Shift / Right Mouse to grab the ledge"
 	if not _controlled() and robot.is_ledge_above_reach():
 		return "Grow (hold E) until your core is level with the ledge"
-	if arms_allowed and robot.magnetic_hands and robot.is_metal_in_reach():
+	if arms_allowed and robot.climb_allowed and robot.magnetic_hands and robot.is_metal_in_reach():
 		return "Hold Shift / Right Mouse to stick to the metal"
 	for button: PushButton in get_tree().get_nodes_in_group(&"push_buttons"):
 		var hint := button.get_hint(robot)

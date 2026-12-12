@@ -98,6 +98,12 @@ func allows_arms() -> bool:
 	return not active or current_step == null or current_step.allow_arms
 
 
+## Whether the arms may hook a ledge or metal face. Only a step with
+## allow_climb lets them, so the hands can't climb in the middle of a step.
+func allows_climb() -> bool:
+	return not active or (current_step != null and current_step.allow_climb)
+
+
 func filter_arms(wanted: bool) -> bool:
 	if not active or current_step == null or not wanted:
 		return wanted

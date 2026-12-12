@@ -45,7 +45,8 @@ func _package_from(source_path: String) -> Package:
 func _deliver(package: Package, chute_path: String) -> void:
 	var chute: Node3D = level.get_node(chute_path)
 	if package.is_held():
-		robot.drop()
+		# Forced: the test may leave the robot against a wall with no room to set down.
+		robot.drop(true)
 	package.global_position = chute.global_position + Vector3.UP * 1.2
 	package.linear_velocity = Vector3.ZERO
 	await seconds(0.3)
@@ -152,9 +153,18 @@ func test_shift_three_ends_in_accident() -> void:
 	await _teleport(Vector3(3, 0.05, -6.5))
 	check(program.current_step.name == "Pick", "at the sorting station")
 	check(program.filter_arms(true), "arms are allowed for sorting")
-	var package := _package_from("Work/SortingLine")
-	robot.grab(package)
-	await physics_frames(3)
+	# Up against the counter, the conveyor edge a hand's length away. Shift, then F.
+	await _teleport(Vector3(3, 0.05, -8.2))
+	await seconds(0.5)
+	Input.action_press("extend_arms")
+	await seconds(0.5)
+	Input.action_press("interact")
+	await physics_frames(2)
+	Input.action_release("interact")
+	await physics_frames(2)
+	Input.action_release("extend_arms")
+	var package: Package = robot.held
+	check(package != null, "Shift then F picks up a package at the sorting line")
 	check(program.current_step.name == "Sort" and program.allows_throw(), "now sort by throwing")
 
 	var sorted := 0
@@ -250,3 +260,26 @@ func test_growing_past_the_cap_says_its_the_maximum() -> void:
 	Input.action_release("grow")
 	check(reasons.has("Maximum authorized height reached"),
 		"growing past the cap says it's the maximum (%s)" % [reasons])
+
+
+func test_shift_three_does_not_hook_the_ledge_without_a_package() -> void:
+	# Jarvis #134: control mode only hooks ledges when the step allows climbing.
+	# With no package in reach, holding Shift at the line used to hook the edge.
+	await _start(2)
+	await _teleport(Vector3(3, 0.05, -6.5))
+	check(program.current_step.name == "Pick", "at the sorting station")
+	await _teleport(Vector3(3, 0.05, -8.2))
+	for package: Package in tree.get_nodes_in_group(&"packages"):
+		if not package.is_held():
+			package.global_position = Vector3(60, 0.3, 60)
+	await seconds(0.3)
+	Input.action_press("extend_arms")
+	await seconds(0.5)
+	check(not robot.is_hooked, "holding Shift at the line doesn't hook the conveyor")
+	check(controller_prompt() != "Hold Shift / Right Mouse to grab the ledge",
+		"the hint doesn't offer the ledge (%s)" % controller_prompt())
+	Input.action_release("extend_arms")
+
+
+func controller_prompt() -> String:
+	return (level.get_node("Player/Controller") as PlayerController).get_prompt()
