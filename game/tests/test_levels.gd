@@ -281,6 +281,38 @@ func test_elle_points_you_to_the_level1_card() -> void:
 	check(Dialogue.is_playing(&"elle_keycard_hint"), "walking into Hardware gets the hint")
 
 
+## Tuning in to Elle means growing at the returns rack, which the Electronics
+## camera watches. That must not raise suspicion or start a lockdown.
+func test_radio_reachable_without_lockdown() -> void:
+	await _start(["ElectronicsCamera"])
+	var radio: Radio = level.get_node("Radio")
+	Suspicion.enabled = true
+	Suspicion.reset()
+	var peak := [0.0]
+	var lockdowns := [0]
+	var on_changed := func(value: float) -> void: peak[0] = maxf(peak[0], value)
+	var on_lockdown := func() -> void: lockdowns[0] += 1
+	Suspicion.changed.connect(on_changed)
+	Security.lockdown_started.connect(on_lockdown)
+
+	# West of the rack: the core is in tune range, and the body overlaps the
+	# returns rack's resize zone.
+	await _teleport(Vector3(25.0, 0.05, -10.0), _yaw(Vector3.RIGHT))
+	await _resize_to(1.5)
+	radio.listening = true
+	check(radio.is_in_tune_range(robot), "from the approach, the core is in tune range")
+	await seconds(4.0)
+	check(radio.is_found, "standing there tunes in to Elle")
+	check(Offenses.evaluate(robot).is_empty(), "growing at the radio is not an offense")
+	check(peak[0] == 0.0, "suspicion stays at 0 while you talk to Elle (peak %.1f)" % peak[0])
+	check(lockdowns[0] == 0, "no lockdown at the first story beat")
+
+	Suspicion.changed.disconnect(on_changed)
+	Security.lockdown_started.disconnect(on_lockdown)
+	Suspicion.enabled = false
+	Dialogue.reset()
+
+
 # --- Items ---
 
 func test_departments_have_their_own_item_pools() -> void:
