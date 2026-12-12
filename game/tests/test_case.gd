@@ -23,6 +23,8 @@ func cleanup() -> void:
 	_nodes.clear()
 	for action in InputMap.get_actions():
 		Input.action_release(action)
+	# A test that stops mid-pause must not leave the rest of the suite frozen.
+	tree.paused = false
 	Quota.reset(0)
 	Quota.expected_interval = 0.0
 	Suspicion.reset()
