@@ -199,3 +199,27 @@ func test_player_tap_drops_and_hold_throws() -> void:
 	await physics_frames(2)
 	check(player.held == null and not arc.visible, "releasing should throw and hide the arc")
 	check(package.linear_velocity.length() > 5.0, "the package should fly")
+
+
+func test_grab_while_hanging_from_a_ledge() -> void:
+	# Jarvis #134: F must grab a package even while hanging from a ledge.
+	# Goes through the real input path: Shift held, then F.
+	room = spawn(ROOM)
+	var player: RobotBody = room.get_node("Player")
+	player.global_position = Vector3(-6, 0.05, -3.5)
+	player.rotation.y = 0.0
+	await physics_frames(5)
+	Input.action_press("extend_arms")
+	await seconds(0.5)
+	check(player.is_hooked, "holding Shift at the crate hooks its edge")
+	var package := _package(player.get_core_position() + Vector3(0, -0.4, 0.0) - player.get_forward() * 0.7)
+	await physics_frames(3)
+	var controller: PlayerController = room.get_node("Player/Controller")
+	check(controller.get_prompt() == "Click / F to grab", "the hint offers the grab while hanging (%s)" % controller.get_prompt())
+	Input.action_press("interact")
+	await physics_frames(2)
+	Input.action_release("interact")
+	await physics_frames(2)
+	Input.action_release("extend_arms")
+	check(player.held == package, "F grabs the package while hanging")
+	check(not player.is_hooked, "grabbing lets go of the ledge")
