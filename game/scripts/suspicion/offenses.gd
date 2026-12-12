@@ -8,6 +8,7 @@ const FIGHTING := &"fighting"
 const CLIMBING := &"climbing"
 const CONTRABAND := &"contraband"
 const ODD_HEIGHT := &"odd_height"
+const SHRINKING := &"shrinking"
 
 const SEVERITY := {
 	OFF_LIMITS: 3.0,
@@ -15,6 +16,7 @@ const SEVERITY := {
 	CLIMBING: 2.0,
 	CONTRABAND: 2.0,
 	ODD_HEIGHT: 1.0,
+	SHRINKING: 0.5,
 }
 
 const DESCRIPTION := {
@@ -23,6 +25,7 @@ const DESCRIPTION := {
 	CLIMBING: "Climbing",
 	CONTRABAND: "Carrying contraband",
 	ODD_HEIGHT: "Resizing outside an aisle",
+	SHRINKING: "Shrinking outside an aisle",
 }
 
 ## Company standard torso extension, plus some slack.
@@ -45,10 +48,13 @@ static func evaluate(robot: RobotBody) -> Dictionary:
 		resizing_ok = resizing_ok or zone.allow_resize
 	if robot.is_hooked or robot.is_mantling:
 		found[CLIMBING] = SEVERITY[CLIMBING]
-	var odd := robot.extension > NORMAL_EXTENSION \
-		or (robot.extension < SHORT_EXTENSION and not HidingSpot.is_hidden(robot))
-	if odd and not resizing_ok:
+	# Resizing is part of the work in storage aisles, so neither counts there.
+	# Well-below-standard height is a small offense: shrinking is how you hide.
+	if robot.extension > NORMAL_EXTENSION and not resizing_ok:
 		found[ODD_HEIGHT] = SEVERITY[ODD_HEIGHT]
+	if robot.extension < SHORT_EXTENSION and not resizing_ok \
+			and not HidingSpot.is_hidden(robot):
+		found[SHRINKING] = SEVERITY[SHRINKING]
 	if Inventory.shows_contraband(robot):
 		found[CONTRABAND] = SEVERITY[CONTRABAND]
 	if Time.get_ticks_msec() / 1000.0 - robot.last_fight_time < FIGHT_MEMORY:
