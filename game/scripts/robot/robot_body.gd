@@ -30,6 +30,10 @@ const HAND_SIZE := 0.15
 ## Hooking only happens when a ledge top is within this band around the core.
 const LEDGE_BELOW_CORE := 0.6
 const LEDGE_ABOVE_CORE := 0.5
+## The arms stop at the free reach, which is the surface the core ray hits.
+## Probing this much further still finds that surface, so the hook and the
+## prompt agree.
+const LEDGE_PAST_FREE_REACH := 0.1
 const MANTLE_TIME := 0.22
 ## How close to the wall the body hangs, measured from its center.
 const HANG_DISTANCE := 0.55
@@ -188,11 +192,16 @@ func get_hand_position() -> Vector3:
 
 ## True when the arms would hook a ledge right now if they were extended.
 func is_ledge_in_reach() -> bool:
-	# The arms stop short of whatever is in front of the core, so a ledge
-	# whose wall rises past the core is never hooked; mirror that here.
-	var reach := minf(max_arm_reach, _free_reach() - 0.02)
-	return reach > 0.2 and not _find_ledge(reach).is_empty() \
+	# Same probe as the hook, so the prompt shows exactly when it will hook.
+	var free := _free_reach()
+	return free > 0.2 and not _find_ledge(_ledge_probe_reach(free)).is_empty() \
 		and find_grab_target(max_arm_reach) == null
+
+
+## How far the ledge probe looks when the arms are out to arm_extension. It
+## goes a little past a capped reach, but never past the arms' full reach.
+func _ledge_probe_reach(arm: float) -> float:
+	return minf(arm + LEDGE_PAST_FREE_REACH, max_arm_reach)
 
 
 ## True when there's a ledge ahead whose top is too high to hook from this
@@ -407,7 +416,7 @@ func _update_arms(delta: float) -> void:
 	arm_extension = lerpf(arm_extension, _target_arm, 1.0 - exp(-arm_smoothing * delta))
 	arm_extension = minf(arm_extension, _free_reach())
 	if arms_input and arm_extension > 0.2 and not held:
-		var ledge := _find_ledge(arm_extension)
+		var ledge := _find_ledge(_ledge_probe_reach(arm_extension))
 		# Reaching for a package wins over hooking the edge it sits on.
 		if not ledge.is_empty() and find_grab_target(max_arm_reach) == null:
 			_hook(ledge)
