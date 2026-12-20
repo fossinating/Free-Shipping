@@ -33,6 +33,8 @@ var enabled := true:
 			robot.arms_input = false
 			_charging = false
 			throw_arc.hide()
+			if camera:
+				camera.aiming = false
 
 ## The dock whose panel is open, or null. Movement stops while it's open.
 var open_dock: ChargingDock = null:
@@ -58,9 +60,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and open_dock == null \
+	# Esc opens the HUD's pause menu, which frees the mouse.
+	if event is InputEventMouseButton and event.pressed and open_dock == null \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -136,6 +137,7 @@ func _open_locker(locker: EvidenceLocker) -> void:
 
 
 func _update_hands(delta: float) -> void:
+	camera.aiming = false
 	if not robot.held:
 		_charging = false
 		throw_arc.hide()
@@ -153,6 +155,7 @@ func _update_hands(delta: float) -> void:
 	var may_throw := not _controlled() or _charge < TAP_TIME or program.can_throw()
 	if Input.is_action_pressed("interact"):
 		if _charge >= TAP_TIME and may_throw:
+			camera.aiming = true
 			throw_arc.draw(ThrowArc.predict(robot.get_world_3d().direct_space_state,
 				robot.get_hold_position(), get_throw_velocity(), _gravity(),
 				[robot.get_rid(), robot.held.get_rid()]))
