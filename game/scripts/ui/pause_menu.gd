@@ -80,7 +80,14 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show()
-	resume_button.grab_focus.call_deferred()
+	_focus_resume.call_deferred()
+
+
+## Deferred, because Reload and Return to title take the menu out of the
+## tree, and the call can arrive after that.
+func _focus_resume() -> void:
+	if is_inside_tree() and visible:
+		resume_button.grab_focus()
 
 
 func close() -> void:
