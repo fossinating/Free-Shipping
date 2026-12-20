@@ -8,6 +8,9 @@ signal notice(text: String)
 
 ## Presses shorter than this set a package down instead of throwing it.
 const TAP_TIME := 0.18
+## Company standard height. Control mode keeps you here unless a step says
+## otherwise.
+const STANDARD_EXTENSION := 0.4
 
 @export var camera: PlayerCamera
 @export var throw_arc: ThrowArc
@@ -30,6 +33,8 @@ var enabled := true:
 			robot.arms_input = false
 			_charging = false
 			throw_arc.hide()
+			if camera:
+				camera.aiming = false
 
 ## The dock whose panel is open, or null. Movement stops while it's open.
 var open_dock: ChargingDock = null:
@@ -55,9 +60,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed and open_dock == null \
+	# Esc opens the HUD's pause menu, which frees the mouse.
+	if event is InputEventMouseButton and event.pressed and open_dock == null \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
@@ -82,7 +86,9 @@ func _physics_process(delta: float) -> void:
 		move = program.filter_move(move)
 		arms = program.filter_arms(arms)
 		if resize > 0.0 and robot.extension >= robot.extension_limit - 0.01:
-			program.deny("Height change not authorized")
+			# Steps that ask you to grow cap it above company standard height.
+			program.deny("Maximum authorized height reached"
+				if robot.extension_limit > STANDARD_EXTENSION else "Height change not authorized")
 	robot.move_input = move
 	robot.extension_input = resize
 	robot.arms_input = arms
@@ -130,6 +136,7 @@ func _open_locker(locker: EvidenceLocker) -> void:
 
 
 func _update_hands(delta: float) -> void:
+	camera.aiming = false
 	if not robot.held:
 		_charging = false
 		throw_arc.hide()
@@ -147,6 +154,7 @@ func _update_hands(delta: float) -> void:
 	var may_throw := not _controlled() or _charge < TAP_TIME or program.can_throw()
 	if Input.is_action_pressed("interact"):
 		if _charge >= TAP_TIME and may_throw:
+			camera.aiming = true
 			throw_arc.draw(ThrowArc.predict(robot.get_world_3d().direct_space_state,
 				robot.get_hold_position(), get_throw_velocity(), _gravity(),
 				[robot.get_rid(), robot.held.get_rid()]))
@@ -195,11 +203,16 @@ func get_prompt() -> String:
 		var locker := EvidenceLocker.find_near(robot)
 		if locker and locker.get_count() > 0:
 			return "C to take back your confiscated items (%d)" % locker.get_count()
+	# Control mode decides whether the arms may extend; don't offer what
+	# it would deny.
+	var arms_allowed := not _controlled() or program.allows_arms()
 	if not robot.arms_input and robot.find_grab_target(robot.max_arm_reach):
-		return "Hold Shift / Right Mouse to reach further"
-	if robot.is_ledge_in_reach():
+		return "Hold Shift / Right Mouse to reach further" if arms_allowed else "Step closer to reach it"
+	if arms_allowed and robot.is_ledge_in_reach():
 		return "Hold Shift / Right Mouse to grab the ledge"
-	if robot.magnetic_hands and robot.is_metal_in_reach():
+	if not _controlled() and robot.is_ledge_above_reach():
+		return "Grow (hold E) until your core is level with the ledge"
+	if arms_allowed and robot.magnetic_hands and robot.is_metal_in_reach():
 		return "Hold Shift / Right Mouse to stick to the metal"
 	for button: PushButton in get_tree().get_nodes_in_group(&"push_buttons"):
 		var hint := button.get_hint(robot)

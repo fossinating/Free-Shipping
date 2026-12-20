@@ -229,7 +229,8 @@ ZONES = [
     ("Fulfillment", (8, 4, 0), (40, 8, 28), {}),
     ("MaintenanceBay", (-20, 3, 0), (16, 6, 16),
      {"zone_name": '"Maintenance Bay"', "allow_resize": "true"}),
-    ("Electronics", (17.25, 4, -8.5), (8, 8, 10),
+    # Covers the returns rack too, so reaching Elle's radio isn't suspicious.
+    ("Electronics", (20.625, 4, -8.5), (14.75, 8, 10),
      {"zone_name": '"Electronics aisles"', "allow_resize": "true"}),
     # The returns rack and its approach: Elle's radio is reached by growing here.
     ("ReturnsRackZone", (25.45, 4, -10), (3.9, 8, 7),

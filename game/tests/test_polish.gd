@@ -313,3 +313,168 @@ func test_buttons_prompt_you_to_grow() -> void:
 	check(button.get_hint(player).contains("grow"), "a button over your head says to grow")
 	player.global_position = below + Vector3(10.0, 0.0, 0.0)
 	check(button.get_hint(player) == "", "but not from across the room")
+
+
+func test_pause_menu_resumes_reloads_and_saves_sensitivity() -> void:
+	# Jarvis #27: there was no way out of a stuck state but quitting.
+	Settings.load_once()
+	var before := Settings.mouse_sensitivity
+	var scene := tree.current_scene
+	level = load(WAREHOUSE).instantiate()
+	level.skip_intro = true
+	tree.root.add_child(level)
+	_nodes.append(level)
+	await physics_frames(3)
+	var hud: Hud = level.get_node("HUD")
+	var menu := hud.pause_menu
+	var press := InputEventAction.new()
+	press.action = &"pause"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await tree.process_frame
+	await tree.process_frame
+	check(menu.visible and tree.paused, "Esc pauses and opens the menu")
+	check(menu.reload_button.disabled, "no backup of this level to reload yet")
+	menu.sensitivity.value = 0.004
+	check(Settings.mouse_sensitivity == 0.004, "the slider sets mouse sensitivity")
+	menu.close()
+	check(not menu.visible and not tree.paused, "Resume unpauses")
+	var saved := ConfigFile.new()
+	check(saved.load(Settings.path) == OK
+		and saved.get_value("input", "mouse_sensitivity") == 0.004, "and it's saved")
+	# Pretend the warehouse was saved, as the maintenance bay does.
+	tree.current_scene = level
+	SaveGame.write({"version": SaveGame.VERSION, "scene": WAREHOUSE})
+	menu.open()
+	check(not menu.reload_button.disabled, "with a backup of this level, reload is offered")
+	menu.close()
+	tree.current_scene = scene
+	Settings.mouse_sensitivity = before
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.path))
+	SaveGame.delete()
+
+
+# --- Pause menu options (Jarvis #133) ---
+
+## The warehouse on the floor with its HUD, as the player sees it. Makes
+## it the current scene, so Reload can tell which level it's in.
+func _start_pausable() -> Hud:
+	level = load(WAREHOUSE).instantiate()
+	level.skip_intro = true
+	tree.root.add_child(level)
+	_nodes.append(level)
+	tree.current_scene = level
+	await physics_frames(3)
+	# Starting in the bay backs up the game, so clear that: each test
+	# makes its own backup, or none.
+	SaveGame.delete()
+	return level.get_node("HUD")
+
+
+func _press(action: StringName) -> void:
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	Input.parse_input_event(press)
+	await tree.process_frame
+	await tree.process_frame
+
+
+# The mouse capture itself can't be read headless (it always reads as
+# visible there), so it's checked by hand under Xvfb; see the PR.
+func test_pause_and_resume_toggle_the_menu() -> void:
+	var scene := tree.current_scene
+	var menu := (await _start_pausable()).pause_menu
+	await _press("pause")
+	check(menu.visible and tree.paused, "Esc pauses and opens the menu")
+	menu.resume_button.pressed.emit()
+	check(not menu.visible and not tree.paused, "Resume closes the menu and unpauses")
+	await _press("pause")
+	await _press("pause")
+	check(not menu.visible and not tree.paused, "Esc a second time closes the menu too")
+	tree.current_scene = scene
+
+
+func test_reload_goes_back_to_the_saved_level_with_the_mouse_captured() -> void:
+	var scene := tree.current_scene
+	var hud := await _start_pausable()
+	var menu := hud.pause_menu
+	var player: RobotBody = level.get_node("Player")
+	var saved_at := Vector3(2, 0.85, 4)
+	player.global_position = saved_at
+	await physics_frames(3)
+	check(SaveGame.save(level, player, level.get_node("Dock")), "the backup is written")
+	player.global_position = Vector3(-10, 0.85, -4)
+	await physics_frames(3)
+	await _press("pause")
+	check(not menu.reload_button.disabled, "a backup of this level offers Reload")
+	menu.reload_button.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	await tree.process_frame
+	check(tree.current_scene != null and tree.current_scene.scene_file_path == WAREHOUSE,
+		"Reload changes to the saved level")
+	_nodes.append(tree.current_scene)
+	check(not tree.paused, "and the game is running again")
+	var reloaded: RobotBody = tree.current_scene.get_node("Player")
+	check(reloaded.global_position.distance_to(saved_at) < 0.5,
+		"the robot is back where the backup left it")
+	tree.current_scene = scene
+
+
+func test_reload_does_nothing_without_a_backup_of_this_level() -> void:
+	var scene := tree.current_scene
+	var menu := (await _start_pausable()).pause_menu
+	var level_before := tree.current_scene
+	await _press("pause")
+	check(menu.reload_button.disabled, "no backup yet, so Reload is off")
+	menu.reload_backup()
+	await physics_frames(3)
+	check(tree.current_scene == level_before, "calling Reload anyway changes nothing")
+	check(menu.visible and tree.paused, "and the menu stays open")
+	# A backup from another level is no use here.
+	SaveGame.write({"version": SaveGame.VERSION, "scene": TITLE})
+	menu.open()
+	check(menu.reload_button.disabled, "a backup of another level doesn't offer Reload")
+	SaveGame.delete()
+	menu.close()
+	tree.current_scene = scene
+
+
+func test_return_to_title_unpauses_frees_the_mouse_and_resets_the_run() -> void:
+	var scene := tree.current_scene
+	var menu := (await _start_pausable()).pause_menu
+	Suspicion.value = 60.0
+	Security.lockdown = true
+	await _press("pause")
+	menu.title_button.pressed.emit()
+	await tree.process_frame
+	await tree.process_frame
+	await tree.process_frame
+	check(tree.current_scene != null and tree.current_scene.scene_file_path == TITLE,
+		"Return to title changes to the title screen")
+	_nodes.append(tree.current_scene)
+	check(not tree.paused, "the title screen isn't paused")
+	check(Suspicion.value == 0.0, "suspicion from the old run is cleared")
+	check(not Security.lockdown, "and so is any lockdown")
+	tree.current_scene = scene
+
+
+func test_esc_does_not_pause_while_a_dock_panel_is_open() -> void:
+	var scene := tree.current_scene
+	var hud := await _start_pausable()
+	var menu := hud.pause_menu
+	var controller: PlayerController = level.get_node("Player/Controller")
+	controller.open_dock = level.get_node("Dock")
+	# Hand the menu the event directly: queued input can arrive after the
+	# controller's physics has already closed the panel on Esc, and then
+	# the menu would open for the wrong reason.
+	var press := InputEventAction.new()
+	press.action = &"pause"
+	press.pressed = true
+	menu._unhandled_input(press)
+	check(not menu.visible and not tree.paused,
+		"with the dock panel open, Esc doesn't pause (menu visible %s, paused %s)"
+		% [menu.visible, tree.paused])
+	controller.open_dock = null
+	tree.current_scene = scene

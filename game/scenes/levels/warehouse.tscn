@@ -556,7 +556,7 @@ size = Vector3(40, 8, 28)
 size = Vector3(16, 6, 16)
 
 [sub_resource type="BoxShape3D" id="Shape_Electronics"]
-size = Vector3(8, 8, 10)
+size = Vector3(14.75, 8, 10)
 
 [sub_resource type="BoxShape3D" id="Shape_ReturnsRackZone"]
 size = Vector3(3.9, 8, 7)
@@ -1285,6 +1285,9 @@ text = "MAINTENANCE BAY
 Maintenance break: 1 hour per year"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="TicketSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -11.6, 3.0, 3.4)
@@ -1295,6 +1298,9 @@ Roof leak, Corridor B
 Status: PENDING (214 days)"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="StationSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -4.0, 2.5, 11.0)
@@ -1303,6 +1309,9 @@ billboard = 1
 text = "STATION C"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="ChuteSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 10.0, 2.5, 11.0)
@@ -1311,6 +1320,9 @@ billboard = 1
 text = "CHUTE C"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="ElectronicsSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.0, 4.4, -3.4)
@@ -1320,6 +1332,9 @@ text = "ELECTRONICS
 Resizing is normal in the aisles"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="ReturnsSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 26.6, 3.9, -7.6)
@@ -1328,6 +1343,9 @@ billboard = 1
 text = "RETURNS TO SHELF"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="HardwareSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 1.0, 4.4, -14.0)
@@ -1336,6 +1354,9 @@ billboard = 1
 text = "HARDWARE"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="OfficeSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -7.5, 4.3, -31.7)
@@ -1345,6 +1366,9 @@ text = "FLOOR SUPERVISOR
 CLEARANCE 1"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="VentSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -2.6, 1.9, -38.4)
@@ -1353,6 +1377,9 @@ billboard = 1
 text = "AIR RETURN"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="PitSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 2.6, -24.5)
@@ -1362,6 +1389,9 @@ text = "CAUTION: SORTING PIT
 No carts beyond this point"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="IslandSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 24.0, 4.2, -32.5)
@@ -1370,6 +1400,9 @@ billboard = 1
 text = "LOST & FOUND"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="ReceivingSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 32.0, 4.4, 7.0)
@@ -1378,6 +1411,9 @@ billboard = 1
 text = "RECEIVING"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="PartsSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 54.0, 2.9, -10.0)
@@ -1387,6 +1423,9 @@ text = "INBOUND PARTS
 Delivery cart motors"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="RackSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 38.0, 2.6, 1.9)
@@ -1396,6 +1435,9 @@ text = "OVERSTOCK
 Metal racking"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="RecOfficeSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 49.7, 3.6, 2.0)
@@ -1405,6 +1447,9 @@ text = "RECEIVING OFFICE
 CLEARANCE 2"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="HoldingSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 32.3, 2.4, 0.9)
@@ -1414,6 +1459,9 @@ text = "HOLDING
 CLEARANCE 2"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="BackupSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.6, 3.6, -2.2)
@@ -1423,6 +1471,9 @@ text = "M-7 BACKUP TERMINAL
 Walk in to save"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="Dock1Sign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 40.0, 4.5, 13.6)
@@ -1431,6 +1482,9 @@ billboard = 1
 text = "DOCK 1"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="Dock2Sign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 48.0, 4.5, 13.6)
@@ -1439,6 +1493,9 @@ billboard = 1
 text = "DOCK 2"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="Dock3Sign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 56.0, 4.5, 13.6)
@@ -1447,6 +1504,9 @@ billboard = 1
 text = "DOCK 3"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="ScannerSign" type="Label3D" parent="Geometry"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 26.8, 4.1, 7.0)
@@ -1456,6 +1516,9 @@ text = "SCANNER
 RECEIVING: CLEARANCE 1"
 font_size = 32
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="BayDoor" type="AnimatableBody3D" parent="Geometry"]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -12.0, 1.6, 0.0)
@@ -1579,7 +1642,7 @@ allow_resize = true
 shape = SubResource("Shape_MaintenanceBay")
 
 [node name="Electronics" type="Area3D" parent="Zones"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.25, 4.0, -8.5)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.625, 4.0, -8.5)
 script = ExtResource("7_zone")
 zone_name = "Electronics aisles"
 allow_resize = true
@@ -1879,6 +1942,9 @@ billboard = 1
 text = "FLOOR SUPERVISOR"
 font_size = 28
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="DockBossRoute" type="Node3D" parent="Guards"]
 
@@ -1911,6 +1977,9 @@ billboard = 1
 text = "DOCK BOSS"
 font_size = 28
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="MaintenanceBot" parent="." instance=ExtResource("20_robot")]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -19.5, 0.05, 0.0)
@@ -1926,6 +1995,9 @@ text = "M-7
 MAINTENANCE"
 font_size = 28
 outline_size = 10
+visibility_range_begin = 4.0
+visibility_range_begin_margin = 2.0
+visibility_range_fade_mode = 1
 
 [node name="Respawn" type="Marker3D" parent="."]
 transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -22.0, 0.85, 0.0)
