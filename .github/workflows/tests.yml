@@ -1,0 +1,69 @@
+# Tests: run the Godot 4 game's headless test suite (game/run_tests.sh) and the
+# repo layout checks CI relies on (tests/test_ci_checks.sh), on every PR and on main.
+#
+# Runs the branch's code, so it has no secrets and a read-only token.
+name: Tests
+
+on:
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          lfs: true
+
+      - name: Repo layout checks
+        run: bash tests/test_ci_checks.sh
+
+      - name: Read the Godot version
+        id: godot
+        run: |
+          v=$(tr -d ' \r\n' < .godot-version)
+          if ! [[ "$v" =~ ^4\.[0-9]+(\.[0-9]+)?(-[a-z0-9]+)?$ ]]; then
+            echo "::error file=.godot-version::expected a Godot 4 version like 4.6, got '$v'"
+            exit 1
+          fi
+          [[ "$v" == *-* ]] || v="$v-stable"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "bin=Godot_v${v}_linux.x86_64" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/godot-editor
+          key: godot-editor-${{ steps.godot.outputs.version }}
+
+      - name: Install Godot
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        env:
+          V: ${{ steps.godot.outputs.version }}
+          BIN: ${{ steps.godot.outputs.bin }}
+        run: |
+          mkdir -p ~/godot-editor
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/$V/$BIN.zip"
+          unzip -q /tmp/godot.zip -d ~/godot-editor
+          rm /tmp/godot.zip
+
+      - name: Run the test suite
+        env:
+          BIN: ${{ steps.godot.outputs.bin }}
+        run: |
+          chmod +x ~/godot-editor/"$BIN"
+          GODOT=~/godot-editor/"$BIN" timeout 900 bash game/run_tests.sh
