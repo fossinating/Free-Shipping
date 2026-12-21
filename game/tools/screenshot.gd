@@ -1,7 +1,7 @@
 extends Node
 ## Renders a scene and saves a screenshot, for checking visuals without
 ## opening the editor:
-##   godot --path game res://tools/screenshot.tscn -- <scene> <out.png> [seconds] [eye] [target]
+##   godot --path game "res://tools/screenshot.tscn" -- <scene> <out.png> [seconds] [eye] [target]
 ## eye and target are "x,y,z" and place a free camera instead of the scene's.
 
 

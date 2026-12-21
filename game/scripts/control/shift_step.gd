@@ -32,6 +32,9 @@ enum Kind {
 @export_group("Allowed")
 @export var allow_move := true
 @export var allow_arms := false
+## Arms may hook ledges and metal faces. Without it, control mode never
+## hooks them, even with arms allowed.
+@export var allow_climb := false
 @export var allow_throw := false
 ## Highest torso extension allowed. Company standard height is 0.4.
 @export var max_extension := 0.4
