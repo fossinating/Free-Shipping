@@ -1,0 +1,22 @@
+# Fails when a res:// path in the project doesn't match a file's exact case.
+# Windows and macOS ignore case, Linux (and our CI exports) don't.
+# The Godot project is in game/, so the check runs with that folder.
+name: res:// path case check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash tests/check_res_paths.sh game
