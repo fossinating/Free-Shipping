@@ -89,6 +89,9 @@ var move_input := Vector3.ZERO
 var extension_input := 0.0
 ## True while the arms should reach out.
 var arms_input := false
+## False while the arms may not hook anything. Control mode sets it from the
+## step; hooks are off, though a package can still be grabbed.
+var climb_allowed := true
 ## Yaw the body turns toward. Ignored while hooked.
 var facing_yaw := 0.0
 ## Highest torso extension currently allowed. Control mode lowers this to
@@ -216,7 +219,7 @@ func get_hold_position() -> Vector3:
 ## The package the hands would grab right now, or null. Pass a reach to
 ## ask about a different arm length than the current one.
 func find_grab_target(arm_reach := -1.0) -> Package:
-	if held or is_hooked:
+	if held or is_mantling:
 		return null
 	var core := get_core_position()
 	var forward := get_forward()
@@ -252,9 +255,11 @@ func get_grab_reach() -> float:
 	return max_arm_reach if arms_input else short_grab_reach
 
 
+## Takes the package into the hands. Hanging from a ledge lets go of it first.
 func grab(package: Package) -> void:
-	if held or package == null or package.is_held():
+	if held or package == null or package.is_held() or is_mantling:
 		return
+	release()
 	held = package
 	package.attach(self)
 	add_collision_exception_with(package)
@@ -406,7 +411,7 @@ func _update_arms(delta: float) -> void:
 	_target_arm = max_arm_reach if arms_input else 0.0
 	arm_extension = lerpf(arm_extension, _target_arm, 1.0 - exp(-arm_smoothing * delta))
 	arm_extension = minf(arm_extension, _free_reach())
-	if arms_input and arm_extension > 0.2 and not held:
+	if arms_input and climb_allowed and arm_extension > 0.2 and not held:
 		var ledge := _find_ledge(arm_extension)
 		# Reaching for a package wins over hooking the edge it sits on.
 		if not ledge.is_empty() and find_grab_target(max_arm_reach) == null:
