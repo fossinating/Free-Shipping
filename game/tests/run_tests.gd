@@ -1,6 +1,6 @@
 extends Node
 ## Headless test runner. Run the scene, not the script, so autoloads load:
-##   godot --headless --path game res://tests/run_tests.tscn -- [filter]
+##   godot --headless --path game "res://tests/run_tests.tscn" -- [filter]
 ## Exits non-zero if any test fails. A script or engine error during a test
 ## fails it too.
 

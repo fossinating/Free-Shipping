@@ -292,6 +292,38 @@ func test_elle_points_you_to_the_level1_card() -> void:
 	check(Dialogue.is_playing(&"elle_keycard_hint"), "walking into Hardware gets the hint")
 
 
+## Tuning in to Elle means growing at the returns rack, which the Electronics
+## camera watches. That must not raise suspicion or start a lockdown.
+func test_radio_reachable_without_lockdown() -> void:
+	await _start(["ElectronicsCamera"])
+	var radio: Radio = level.get_node("Radio")
+	Suspicion.enabled = true
+	Suspicion.reset()
+	var peak := [0.0]
+	var lockdowns := [0]
+	var on_changed := func(value: float) -> void: peak[0] = maxf(peak[0], value)
+	var on_lockdown := func() -> void: lockdowns[0] += 1
+	Suspicion.changed.connect(on_changed)
+	Security.lockdown_started.connect(on_lockdown)
+
+	# West of the rack: the core is in tune range, and the body overlaps the
+	# returns rack's resize zone.
+	await _teleport(Vector3(25.0, 0.05, -10.0), _yaw(Vector3.RIGHT))
+	await _resize_to(1.5)
+	radio.listening = true
+	check(radio.is_in_tune_range(robot), "from the approach, the core is in tune range")
+	await seconds(4.0)
+	check(radio.is_found, "standing there tunes in to Elle")
+	check(Offenses.evaluate(robot).is_empty(), "growing at the radio is not an offense")
+	check(peak[0] == 0.0, "suspicion stays at 0 while you talk to Elle (peak %.1f)" % peak[0])
+	check(lockdowns[0] == 0, "no lockdown at the first story beat")
+
+	Suspicion.changed.disconnect(on_changed)
+	Security.lockdown_started.disconnect(on_lockdown)
+	Suspicion.enabled = false
+	Dialogue.reset()
+
+
 # --- Items ---
 
 func test_departments_have_their_own_item_pools() -> void:
@@ -473,25 +505,18 @@ func test_level_geometry_has_no_trimesh_colliders() -> void:
 
 
 func test_ledge_prompt_only_when_the_ledge_can_be_hooked() -> void:
-	# Jarvis #21: at about 1.8 the prompt offered the receiving office wall,
-	# but the arms stop at its face below the top and never hook it.
+	# Jarvis #21 / #140: at about 1.8 the receiving office wall (3 m) is in
+	# band, so the prompt offers it and the arms must hook it.
 	await _start()
 	await _teleport(Vector3(54, 0.05, -3.2), _yaw(Vector3.BACK))
 	_set_extension(1.8)
 	await physics_frames(3)
-	check(not robot.is_ledge_in_reach(), "too short, the ledge isn't offered")
-	check(controller.get_prompt().begins_with("Grow"), "the prompt says to grow (%s)" % controller.get_prompt())
-	robot.arms_input = true
-	await seconds(0.5)
-	check(not robot.is_hooked, "and indeed the arms don't hook it")
-	robot.arms_input = false
-	await seconds(0.3)
-	await _resize_to(2.0)
-	check(robot.is_ledge_in_reach(), "grown, the ledge is offered")
+	check(robot.is_ledge_in_reach(), "at 1.8 the ledge is offered (%s)" % controller.get_prompt())
 	check(controller.get_prompt().contains("grab the ledge"), "with the grab prompt (%s)" % controller.get_prompt())
 	robot.arms_input = true
 	await seconds(0.5)
 	check(robot.is_hooked, "and the arms hook it")
+	robot.arms_input = false
 
 
 func test_reaching_elles_radio_is_allowed_resizing() -> void:

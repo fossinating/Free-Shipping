@@ -71,6 +71,85 @@ func test_arms_stop_at_walls() -> void:
 	check(robot.arm_extension < 0.05, "arms retract when released")
 
 
+## Jarvis #140: a wall whose top is above the core's centre blocks the
+## core-height ray, which caps the arms at the face. The ledge probe used to
+## end exactly on that face and miss, so the prompt and the hook disagreed.
+## Walls here are as tall as the ledge top (the receiving office is 3 m).
+func test_ledge_hooks_wherever_the_prompt_offers_it() -> void:
+	const WALL_Z := -4.0
+	const FACE_Z := WALL_Z + 0.25
+	for top: float in [1.75, 1.80, 1.87, 2.57]:
+		for distance: float in [0.9, 1.3, 1.7, 2.4]:
+			if room:
+				room.queue_free()
+				await physics_frames(2)
+			room = spawn(ROOM)
+			var wall := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			shape.shape = BoxShape3D.new()
+			(shape.shape as BoxShape3D).size = Vector3(6.0, top, 0.5)
+			shape.position = Vector3(0, top / 2.0, 0)
+			wall.position = Vector3(0, 0, WALL_Z)
+			wall.add_child(shape)
+			room.add_child(wall)
+			var robot: RobotBody = load(ROBOT).instantiate()
+			# The core's centre (1 m + extension) sits 0.2 m under the ledge
+			# top, so the core-height ray hits the wall face.
+			robot.start_extension = top - 1.2
+			robot.position = Vector3(0, 0.05, FACE_Z + distance)
+			robot.rotation.y = 0.0
+			room.add_child(robot)
+			await physics_frames(2)
+			await seconds(0.3)
+			var label := "ledge %.2f m, %.2f m away" % [top, distance]
+			check(robot.is_ledge_in_reach(), "the prompt is offered (%s)" % label)
+			robot.arms_input = true
+			await seconds(0.5)
+			check(robot.is_hooked, "the hook takes it (%s)" % label)
+			robot.arms_input = false
+			await seconds(0.3)
+
+
+## README: "grow until your core is level with a ledge". A top above the core's
+## band is not hooked; growing until it is level hooks it.
+func test_ledge_above_the_core_needs_growing() -> void:
+	const WALL_Z := -4.0
+	const FACE_Z := WALL_Z + 0.25
+	room = spawn(ROOM)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(6.0, 2.57, 0.5)
+	shape.position = Vector3(0, 2.57 / 2.0, 0)
+	wall.position = Vector3(0, 0, WALL_Z)
+	wall.add_child(shape)
+	room.add_child(wall)
+	var robot: RobotBody = load(ROBOT).instantiate()
+	robot.start_extension = 0.4
+	robot.position = Vector3(0, 0.05, FACE_Z + 1.3)
+	room.add_child(robot)
+	await physics_frames(2)
+	await seconds(0.3)
+	check(not robot.is_ledge_in_reach(), "too short, the ledge isn't offered")
+	robot.arms_input = true
+	await seconds(0.5)
+	check(not robot.is_hooked, "and the arms don't hook a top above the core")
+	robot.arms_input = false
+	await seconds(0.3)
+	robot.extension_input = 1.0
+	for frame in 60:
+		await physics_frames(1)
+		if robot.is_ledge_in_reach():
+			break
+	robot.extension_input = 0.0
+	await seconds(0.3)
+	check(robot.is_ledge_in_reach(), "grown until level, the ledge is offered")
+	robot.arms_input = true
+	await seconds(0.5)
+	check(robot.is_hooked, "and the arms hook it")
+	robot.arms_input = false
+
+
 func test_climb_crate() -> void:
 	var robot := await _spawn_robot(Vector3(-6, 0.05, -3.5))
 	robot.arms_input = true

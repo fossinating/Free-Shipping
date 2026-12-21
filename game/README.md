@@ -42,6 +42,24 @@ Everything confiscated goes to the holding locker in a cage by the
 Receiving entrance (badge level 2, so sneak in); press C at the locker
 to take your things back.
 
+## Height and suspicion
+
+Company standard is a torso extension of 0.7. Height is judged outside the
+storage aisles (`allow_resize` zones), where resizing is part of the work
+and counts as normal:
+
+- **Too tall** (extension above 0.7) on the open floor: `Resizing outside
+  an aisle`, severity 1.0.
+- **Too short** (extension below 0.15, well under standard) on the open
+  floor: `Shrinking outside an aisle`, a low-level offense of severity 0.5.
+  Cameras react to it; coworkers, who only react to obvious things, don't.
+  A fully shrunk robot in a hiding spot isn't flagged, because hiding is
+  what shrinking is for.
+- **Inside a storage aisle** neither counts, at any height.
+
+The rule lives in `scripts/suspicion/offenses.gd`; `tests/test_suspicion.gd`
+checks an offense outside the aisles and none inside.
+
 ## Web build
 
 `export_presets.cfg` has a Web preset (single-threaded, so it runs on
