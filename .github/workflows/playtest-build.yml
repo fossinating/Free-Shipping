@@ -7,20 +7,24 @@
 #
 # Needs in the repo: .godot-version (e.g. 4.0 or 3.5.1, optionally -rc1 etc.)
 # and export presets named exactly Windows, Linux and Web.
+# The Godot project is in game/ (PROJECT_DIR below), not at the repo root.
 name: Playtest build
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths-ignore: ['**/*.md', 'docs/**', 'ci/**', 'LICENSE', '.github/**']
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/**']
   push:
     branches: [main]
-    paths-ignore: ['**/*.md', 'docs/**', 'ci/**', 'LICENSE', '.github/**']
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE', '.github/**']
   release:
     types: [published]
 
 permissions:
   contents: read
+
+env:
+  PROJECT_DIR: game
 
 # A new push to a PR cancels the build still running for its last one.
 concurrency:
@@ -94,8 +98,8 @@ jobs:
       - name: Cache the import
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: ${{ steps.godot.outputs.imported }}
-          key: import-${{ steps.godot.outputs.version }}-${{ hashFiles('**/*.import', 'project.godot') }}
+          path: ${{ env.PROJECT_DIR }}/${{ steps.godot.outputs.imported }}
+          key: import-${{ steps.godot.outputs.version }}-${{ hashFiles('game/**/*.import', 'game/project.godot') }}
           restore-keys: import-${{ steps.godot.outputs.version }}-
 
       - name: Export Windows, Linux and Web
@@ -107,7 +111,10 @@ jobs:
           godot="$HOME/godot/$BIN"
           chmod +x "$godot"
           name=$(basename "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
-          mkdir -p out/web out/windows out/linux
+          out="$GITHUB_WORKSPACE/out"
+          mkdir -p "$out/web" "$out/windows" "$out/linux"
+          # Export paths are relative to the project, so run from it and write to $out.
+          cd "$PROJECT_DIR"
           # Import first: a fresh checkout's first export can miss resources otherwise.
           rc=0
           if [ "$MAJOR" = 3 ]; then
@@ -122,9 +129,10 @@ jobs:
             export_() { "$godot" --headless --export-release "$1" "$2"; }
           fi
           [ "$rc" = 0 ] || echo "::warning::the import exited with $rc (124 is a timeout after 300 s)"
-          export_ Windows "out/windows/$name.exe"
-          export_ Linux "out/linux/$name.x86_64"
-          export_ Web "out/web/index.html"
+          export_ Windows "$out/windows/$name.exe"
+          export_ Linux "$out/linux/$name.x86_64"
+          export_ Web "$out/web/index.html"
+          cd "$GITHUB_WORKSPACE"
           test -f "out/windows/$name.exe" && test -f "out/linux/$name.x86_64" && test -f out/web/index.html
           (cd out/windows && zip -qr ../windows.zip .)
           (cd out/linux && chmod +x "$name.x86_64" && zip -qr ../linux.zip .)
