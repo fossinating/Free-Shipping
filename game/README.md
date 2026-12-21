@@ -1,8 +1,8 @@
 # Free Shipping (Godot 4 rework)
 
 The Godot 4.6 rebuild described in [`docs/rework-proposal.md`](../docs/rework-proposal.md).
-The jam version (Godot 3.5) still lives at the repository root; its art and
-story can be reused, but none of its code is.
+The jam version (Godot 3.5) is on the `archive/godot3-final` branch; its art
+and story can be reused, but none of its code is.
 
 Open this `game/` folder in Godot 4.6. The main scene is the title
 screen (`scenes/ui/title.tscn`): Continue from your save, or New Game,
