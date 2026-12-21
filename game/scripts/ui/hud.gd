@@ -25,6 +25,10 @@ var show_prompts := true
 var show_controls := false
 var _card_busy := false
 
+## Where a low card sits: its top starts just under two thirds of the screen,
+## above the prompt line at the bottom.
+const CARD_LOW_ANCHOR := 0.68
+
 @onready var _controls: Label = $Controls
 @onready var _prompt: Label = $Prompt
 @onready var _status: Label = $Status
@@ -77,7 +81,7 @@ func _ready() -> void:
 			show_card("%s\n%s" % [shift.title.to_upper(), quota], 2.5))
 		program.shift_finished.connect(func(shift: Shift) -> void:
 			_objective.hide()
-			show_card("%s COMPLETE\nPerformance: acceptable" % shift.title.to_upper(), 2.5))
+			show_card("%s COMPLETE\nPerformance: acceptable" % shift.title.to_upper(), 2.5, true))
 
 
 func _physics_process(_delta: float) -> void:
@@ -219,14 +223,24 @@ func flash_denied(reason: String, title := "ACTION DENIED") -> void:
 	_denied_time = 1.6
 
 
-## Shows big centered text for a while. Returns once it's hidden again.
-## Cards queue up behind each other instead of drawing on top.
-func show_card(text: String, seconds: float) -> void:
+## Shows big text for a while. Returns once it's hidden again.
+## Cards sit in the centre, or in the lower third when `low` (so they clear
+## the signs in the middle of the screen). Cards queue up behind each other
+## instead of drawing on top.
+func show_card(text: String, seconds: float, low := false) -> void:
 	while _card_busy:
 		await card_finished
 	_card_busy = true
 	_notice.hide()
 	_notice_time = 0.0
+	# The scene's card is centred, 100px tall, 70px above the middle.
+	var anchor := CARD_LOW_ANCHOR if low else 0.5
+	var top := 0.0 if low else -120.0
+	var bottom := 100.0 if low else -20.0
+	_card.anchor_top = anchor
+	_card.anchor_bottom = anchor
+	_card.offset_top = top
+	_card.offset_bottom = bottom
 	_card.text = text
 	_card.show()
 	await get_tree().create_timer(seconds, false).timeout

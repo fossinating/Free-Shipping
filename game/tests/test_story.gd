@@ -346,3 +346,37 @@ func test_hud_cards_queue_and_controls_hide_after_the_opening() -> void:
 	await seconds(0.6)
 	check(not card.visible and notice.visible and notice.text == "A notice",
 		"then the notice shows")
+
+
+func test_shift_complete_card_sits_in_the_lower_third() -> void:
+	# Jarvis #136: "SHIFT 1 COMPLETE" drew over the CHUTE 1 sign in the centre.
+	# Cards are laid out from their anchors, so check those (the headless
+	# viewport is not the game's 1280x720).
+	level = load(OPENING).instantiate()
+	level.next_level = ""
+	tree.root.add_child(level)
+	_nodes.append(level)
+	var hud: Hud = level.get_node("HUD")
+	var card: Label = hud.get_node("Card")
+	await physics_frames(2)
+	while hud.is_card_showing():
+		await physics_frames(1)
+	hud.program.shift_finished.emit(Shift.new())
+	await tree.process_frame
+	await tree.process_frame
+	check(card.visible and card.text.contains("COMPLETE"), "the shift card shows")
+	check(card.anchor_top >= 2.0 / 3.0 and card.anchor_bottom >= 2.0 / 3.0,
+		"the shift card sits in the lower third")
+
+
+func test_ordinary_cards_stay_above_the_lower_third() -> void:
+	await _start(true)
+	var hud: Hud = level.get_node("HUD")
+	var card: Label = hud.get_node("Card")
+	while hud.is_card_showing():
+		await physics_frames(1)
+	hud.show_card("CENTRED", 0.5)
+	await tree.process_frame
+	await tree.process_frame
+	check(card.anchor_top <= 0.5 and card.anchor_bottom <= 0.5,
+		"a normal card stays in the centre")

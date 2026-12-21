@@ -232,6 +232,9 @@ ZONES = [
     # Covers the returns rack too, so reaching Elle's radio isn't suspicious.
     ("Electronics", (20.625, 4, -8.5), (14.75, 8, 10),
      {"zone_name": '"Electronics aisles"', "allow_resize": "true"}),
+    # The returns rack and its approach: Elle's radio is reached by growing here.
+    ("ReturnsRackZone", (25.45, 4, -10), (3.9, 8, 7),
+     {"zone_name": '"Returns rack"', "allow_resize": "true"}),
     ("Hardware", (8, 1, -27), (40, 14, 26), {}),
     ("HardwareAisle", (3, 4, -23.5), (12, 8, 3.8),
      {"zone_name": '"Hardware aisle"', "allow_resize": "true"}),

@@ -1,4 +1,4 @@
-[gd_scene load_steps=175 format=3]
+[gd_scene load_steps=176 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/warehouse.gd" id="1_warehouse"]
 
@@ -557,6 +557,9 @@ size = Vector3(16, 6, 16)
 
 [sub_resource type="BoxShape3D" id="Shape_Electronics"]
 size = Vector3(14.75, 8, 10)
+
+[sub_resource type="BoxShape3D" id="Shape_ReturnsRackZone"]
+size = Vector3(3.9, 8, 7)
 
 [sub_resource type="BoxShape3D" id="Shape_Hardware"]
 size = Vector3(40, 14, 26)
@@ -1646,6 +1649,15 @@ allow_resize = true
 
 [node name="Shape" type="CollisionShape3D" parent="Zones/Electronics"]
 shape = SubResource("Shape_Electronics")
+
+[node name="ReturnsRackZone" type="Area3D" parent="Zones"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 25.45, 4.0, -10.0)
+script = ExtResource("7_zone")
+zone_name = "Returns rack"
+allow_resize = true
+
+[node name="Shape" type="CollisionShape3D" parent="Zones/ReturnsRackZone"]
+shape = SubResource("Shape_ReturnsRackZone")
 
 [node name="Hardware" type="Area3D" parent="Zones"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 8.0, 1.0, -27.0)
