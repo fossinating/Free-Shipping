@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Fails when a res:// path doesn't match a file's exact case (or is missing).
 # Windows/macOS ignore case; Linux (and CI exports) don't.
-# Usage: tests/check_res_paths.sh [project_dir]
+# Usage: tests/check_res_paths.sh [project_dir]   (default: game, the Godot 4 project)
 set -euo pipefail
-cd "${1:-.}"
+cd "${1:-game}"
 fail=0
 paths=$(git ls-files -z -- '*.tscn' '*.tres' '*.gd' '*.import' '*.cfg' project.godot \
   | grep -zv -e '^\.claude/' -e '^exports/' \
-  | xargs -0 -r grep -h -o 'res://[^"]*' 2>/dev/null \
-  | sed 's#^res://##' | grep -v '^\.import/' | sort -u || true)
+  | xargs -0 -r grep -h -o 'res://[^"'"'"' ]*' 2>/dev/null \
+  | sed 's#^res://##' | grep -v -e '^\.import/' -e '^\.godot/' | sort -u || true)
 n=0
 while IFS= read -r p; do
   [ -z "$p" ] && continue
