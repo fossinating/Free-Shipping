@@ -8,7 +8,7 @@ fail=0
 paths=$(git ls-files -z -- '*.tscn' '*.tres' '*.gd' '*.import' '*.cfg' project.godot \
   | grep -zv -e '^\.claude/' -e '^exports/' \
   | xargs -0 -r grep -h -o 'res://[^"]*' 2>/dev/null \
-  | sed 's#^res://##' | grep -v '^\.import/' | sort -u || true)
+  | sed 's#^res://##' | grep -v -e '^\.import/' -e '^\.godot/' | sort -u || true)
 n=0
 while IFS= read -r p; do
   [ -z "$p" ] && continue
