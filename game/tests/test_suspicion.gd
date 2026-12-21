@@ -70,6 +70,25 @@ func test_offenses() -> void:
 	check(Offenses.evaluate(robot).has(Offenses.FIGHTING), "fighting is suspicious")
 
 
+func test_shrinking_outside_aisles_is_a_small_offense() -> void:
+	await _start()
+	await _teleport(Vector3(12, 0.05, 0))
+	await _grow(-0.4)
+	check(robot.extension < Offenses.SHORT_EXTENSION, "shrunk well below standard (%.2f)" % robot.extension)
+	var offenses := Offenses.evaluate(robot)
+	check(offenses.has(Offenses.SHRINKING), "shrinking on the open floor is suspicious")
+	check_near(offenses.get(Offenses.SHRINKING, -1.0), 0.5, 0.001, "at a low severity of 0.5")
+	check(not offenses.has(Offenses.ODD_HEIGHT), "but it's not counted as being tall")
+
+
+func test_shrinking_inside_aisles_is_normal() -> void:
+	await _start()
+	await _teleport(Vector3(-12.5, 0.05, 0))
+	await _grow(-0.4)
+	check(robot.extension < Offenses.SHORT_EXTENSION, "shrunk well below standard (%.2f)" % robot.extension)
+	check(not Offenses.evaluate(robot).has(Offenses.SHRINKING), "in the storage aisles shrinking is fine")
+
+
 func test_camera_sees_offense_in_view_only() -> void:
 	await _start()
 	var camera: SecurityCamera = level.get_node("Security/OfficeCamera")
@@ -175,8 +194,9 @@ func test_being_well_under_standard_height_is_odd() -> void:
 	await _start()
 	await _grow(-3.0)
 	check(robot.extension < Offenses.SHORT_EXTENSION, "fully shrunk")
-	check(Offenses.evaluate(robot).has(Offenses.ODD_HEIGHT), "being tiny on the open floor is odd")
+	check(Offenses.evaluate(robot).has(Offenses.SHRINKING), "being tiny on the open floor is a small offense")
+	check(not Offenses.evaluate(robot).has(Offenses.ODD_HEIGHT), "but it isn't counted as being tall")
 	await _teleport(Vector3(-12.5, 0.05, 0))
-	check(not Offenses.evaluate(robot).has(Offenses.ODD_HEIGHT), "but normal in the storage aisles")
+	check(not Offenses.evaluate(robot).has(Offenses.SHRINKING), "but normal in the storage aisles")
 	await _grow(0.25)
-	check(not Offenses.evaluate(robot).has(Offenses.ODD_HEIGHT), "and a little short is fine anywhere")
+	check(not Offenses.evaluate(robot).has(Offenses.SHRINKING), "and a little short is fine anywhere")
